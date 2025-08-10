@@ -1,8 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+This is a Next.js full-stack app with Supabase Auth/DB and Stripe Checkout integration. It supports a payments toggle for demo mode.
 
 ## Getting Started
 
-First, run the development server:
+### 1) Configure environment
+
+Copy `env.example` to `.env.local` and fill values:
+
+```
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+STRIPE_PUBLIC_KEY=pk_test_...
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_PRICE_ID_PREMIUM=price_...
+ENABLE_PAYMENTS=false
+NEXT_PUBLIC_ENABLE_PAYMENTS=false
+```
+
+For demo mode set both `ENABLE_PAYMENTS` and `NEXT_PUBLIC_ENABLE_PAYMENTS` to `false`.
+
+### 2) Supabase schema
+
+Run the SQL in `supabase/01_profiles.sql` in your Supabase SQL editor to create the `profiles` table and RLS policies used by the app.
+
+### 3) Stripe setup
+
+- Create a Product and Price, copy the Price ID into `STRIPE_PRICE_ID_PREMIUM`.
+- In the Stripe Dashboard or with the CLI, set your webhook to `POST {APP_URL}/api/stripe-webhook` and copy its signing secret to `STRIPE_WEBHOOK_SECRET`.
+
+### 4) Run the development server
 
 ```bash
 npm run dev
@@ -14,15 +42,18 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
 You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+Key API routes:
+
+- `POST /api/create-checkout-session` — creates a Stripe Checkout Session when `ENABLE_PAYMENTS=true`, or marks the user premium immediately in demo mode.
+- `POST /api/stripe-webhook` — handles Stripe events to toggle premium status.
 
 The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Auth is powered by Supabase. The UI uses Tailwind CSS.
 
 ## Learn More
 

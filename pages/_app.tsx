@@ -1,6 +1,14 @@
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
+import { Inter, JetBrains_Mono } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-geist-sans" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export default function App({ Component, pageProps }: AppProps) {
-  return <Component {...pageProps} />;
+  return (
+    <div className={`${inter.variable} ${jetbrains.variable} font-sans`}> 
+      <Component {...pageProps} />
+    </div>
+  );
 }
